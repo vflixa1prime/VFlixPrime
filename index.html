@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VFlixPrime — Stream Without Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --void: #03000A;
+    --deep: #0A0015;
+    --plasma: #7B00FF;
+    --spark: #C740FF;
+    --hot: #FF2CF5;
+    --ice: #00F0FF;
+    --gold: #FFD166;
+    --white: #F4EEFF;
+    --muted: rgba(244,238,255,0.45);
+    --card-bg: rgba(123,0,255,0.08);
+    --card-border: rgba(199,64,255,0.22);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── STARFIELD ─── */
+  #starfield {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+  #starfield canvas { width: 100%; height: 100%; display: block; }
+
+  /* ─── GLOW ORBS ─── */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(120px); pointer-events: none; z-index: 0;
+    animation: orb-drift 18s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 500px; height: 500px; top: -150px; left: -150px; background: radial-gradient(circle, rgba(123,0,255,0.35), transparent 70%); }
+  .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -100px; background: radial-gradient(circle, rgba(255,44,245,0.3), transparent 70%); animation-delay: -9s; }
+  .orb-3 { width: 300px; height: 300px; top: 40%; left: 50%; background: radial-gradient(circle, rgba(0,240,255,0.18), transparent 70%); animation-delay: -4s; }
+  @keyframes orb-drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,60px) scale(1.15); } }
+
+  /* ─── LAYOUT ─── */
+  .page { position: relative; z-index: 1; }
+  section { position: relative; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(3,0,10,0.72);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(199,64,255,0.15);
+    animation: slide-down 0.8s ease both;
+  }
+  @keyframes slide-down { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 1.4rem; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--spark), var(--ice));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+  }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.5px; transition: color 0.2s; }
+  nav ul a:hover { color: var(--white); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--plasma), var(--spark));
+    color: #fff; border: none; padding: 10px 22px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 0 20px rgba(123,0,255,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(123,0,255,0.6); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 120px 24px 80px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(199,64,255,0.12); border: 1px solid rgba(199,64,255,0.3);
+    border-radius: 100px; padding: 6px 18px; font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--spark);
+    margin-bottom: 32px;
+    animation: fade-up 0.8s 0.3s ease both;
+  }
+  .hero-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--spark); animation: pulse-dot 1.5s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.7); } }
+
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 900; line-height: 1.05; letter-spacing: -1px;
+    animation: fade-up 0.8s 0.5s ease both;
+  }
+  .hero h1 .line1 { display: block; color: var(--white); }
+  .hero h1 .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--spark) 0%, var(--ice) 60%, var(--hot) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 24px rgba(199,64,255,0.5));
+  }
+
+  .hero-sub {
+    margin-top: 28px; font-size: 1.15rem; color: var(--muted); line-height: 1.7;
+    max-width: 560px;
+    animation: fade-up 0.8s 0.7s ease both;
+  }
+
+  .hero-actions {
+    margin-top: 48px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fade-up 0.8s 0.9s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--plasma), var(--spark), var(--hot));
+    background-size: 200% 200%; animation: grad-shift 3s ease infinite;
+    color: #fff; font-weight: 700; font-size: 1rem;
+    padding: 16px 36px; border-radius: 12px; text-decoration: none;
+    box-shadow: 0 0 40px rgba(199,64,255,0.45), 0 0 0 1px rgba(199,64,255,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 60px rgba(199,64,255,0.7), 0 0 0 1px rgba(199,64,255,0.5); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent; border: 1px solid rgba(199,64,255,0.35);
+    color: var(--white); font-weight: 600; font-size: 1rem;
+    padding: 16px 36px; border-radius: 12px; text-decoration: none;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(199,64,255,0.1); border-color: var(--spark); transform: translateY(-3px); }
+
+  @keyframes grad-shift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+  @keyframes fade-up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+  /* 3-D CARD SHOWCASE */
+  .card-3d-wrap {
+    margin-top: 80px; perspective: 1200px;
+    animation: fade-up 0.8s 1.1s ease both;
+  }
+  .card-3d {
+    width: min(640px, 90vw); position: relative;
+    transform-style: preserve-3d;
+    animation: float-card 6s ease-in-out infinite;
+  }
+  @keyframes float-card {
+    0%,100% { transform: rotateX(4deg) rotateY(-6deg) translateY(0px); }
+    33%      { transform: rotateX(-2deg) rotateY(6deg) translateY(-14px); }
+    66%      { transform: rotateX(5deg) rotateY(2deg) translateY(-8px); }
+  }
+  .card-3d-inner {
+    background: linear-gradient(135deg, rgba(123,0,255,0.2), rgba(255,44,245,0.1));
+    border: 1px solid rgba(199,64,255,0.3);
+    border-radius: 24px; padding: 40px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.7), 0 0 0 1px rgba(199,64,255,0.15) inset,
+                0 60px 60px -20px rgba(123,0,255,0.3);
+    backdrop-filter: blur(12px);
+  }
+  .fake-screen {
+    background: #0a0015; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(199,64,255,0.2);
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 16px;
+  }
+  .fake-thumb {
+    aspect-ratio: 2/3; border-radius: 8px; background: linear-gradient(135deg, #1a0035, #2a0060);
+    position: relative; overflow: hidden;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  .fake-thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(199,64,255,0.15) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: sweep 2s ease-in-out infinite;
+  }
+  .fake-thumb:nth-child(odd) { animation-delay: 0.3s; }
+  @keyframes shimmer { 0%,100% { opacity:0.7; } 50% { opacity:1; } }
+  @keyframes sweep { to { transform: translateX(200%); } }
+  .card-label {
+    margin-top: 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-label span { font-size: 0.8rem; color: var(--muted); }
+  .card-dots { display: flex; gap: 6px; }
+  .card-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--spark); opacity: 0.6; display: block; }
+  .card-dots i:nth-child(2) { opacity: 1; background: var(--ice); }
+
+  /* ─── SECTION COMMON ─── */
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--spark); margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Orbitron', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15;
+  }
+  .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; margin-top: 12px; }
+
+  /* ─── STEPS SECTION (Get Access) ─── */
+  .steps-section { padding: 100px 24px; }
+  .steps-inner { max-width: 1100px; margin: auto; }
+  .steps-header { text-align: center; margin-bottom: 72px; }
+
+  .steps-timeline {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; position: relative;
+  }
+  .steps-timeline::before {
+    content: ''; position: absolute; top: 48px; left: 15%; right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--plasma), var(--spark), var(--ice));
+    z-index: 0;
+  }
+
+  .step-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 36px 28px; text-align: center;
+    position: relative; z-index: 1;
+    transition: transform 0.3s, box-shadow 0.3s;
+    opacity: 0; transform: translateY(40px);
+  }
+  .step-card.visible { animation: fade-up 0.6s ease forwards; }
+  .step-card:nth-child(2) { animation-delay: 0.15s; }
+  .step-card:nth-child(3) { animation-delay: 0.3s; }
+  .step-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(123,0,255,0.3); }
+
+  .step-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--plasma), var(--spark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.1rem;
+    margin: 0 auto 24px; box-shadow: 0 0 24px rgba(199,64,255,0.5);
+  }
+  .step-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+  .step-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+  .step-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  .invite-widget {
+    margin-top: 60px;
+    background: linear-gradient(135deg, rgba(123,0,255,0.15), rgba(255,44,245,0.08));
+    border: 1px solid rgba(199,64,255,0.25); border-radius: 24px; padding: 48px;
+    text-align: center; max-width: 560px; margin-left: auto; margin-right: auto;
+    position: relative; overflow: hidden;
+  }
+  .invite-widget::before {
+    content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--spark), transparent);
+  }
+  .invite-widget h3 { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 8px; }
+  .invite-widget p { font-size: 0.9rem; color: var(--muted); margin-bottom: 32px; }
+
+  .input-wrap { display: flex; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(199,64,255,0.4); }
+  .input-wrap input {
+    flex: 1; background: rgba(0,0,0,0.4); border: none; outline: none;
+    color: var(--white); font-size: 1rem; padding: 16px 20px;
+    font-family: 'Inter', sans-serif;
+  }
+  .input-wrap input::placeholder { color: rgba(244,238,255,0.3); }
+  .input-wrap button {
+    background: linear-gradient(135deg, var(--plasma), var(--spark));
+    color: #fff; border: none; cursor: pointer; padding: 16px 28px;
+    font-weight: 700; font-size: 0.95rem; white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+  .input-wrap button:hover { opacity: 0.85; }
+
+  .access-note {
+    margin-top: 20px; font-size: 0.8rem; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  /* ─── INSTALL GUIDE ─── */
+  .install-section { padding: 100px 24px; }
+  .install-inner { max-width: 1100px; margin: auto; }
+  .install-header { text-align: center; margin-bottom: 64px; }
+
+  .platform-tabs {
+    display: flex; gap: 12px; justify-content: center; margin-bottom: 48px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; border: 1px solid rgba(199,64,255,0.25);
+    color: var(--muted); padding: 10px 24px; border-radius: 8px;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: rgba(123,0,255,0.2); border-color: var(--spark); color: var(--white);
+  }
+
+  .platform-panel { display: none; }
+  .platform-panel.active { display: block; animation: fade-up 0.4s ease; }
+
+  .install-steps {
+    display: grid; gap: 20px;
+  }
+  .install-step {
+    display: grid; grid-template-columns: 56px 1fr;
+    gap: 20px; align-items: start;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .install-step:hover { transform: translateX(6px); box-shadow: -4px 0 20px rgba(199,64,255,0.2); }
+  .install-step-num {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--plasma), var(--spark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .install-step-content h4 { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+  .install-step-content p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+  .install-step-content .code-pill {
+    display: inline-block; margin-top: 10px;
+    background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.25);
+    color: var(--ice); font-size: 0.8rem; padding: 4px 12px; border-radius: 6px;
+    font-family: monospace;
+  }
+
+  /* ANIMATED PHONE MOCKUP */
+  .install-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 720px) { .install-visual { grid-template-columns: 1fr; } }
+
+  .phone-mockup {
+    width: 240px; margin: auto;
+    background: #0e0020; border-radius: 32px; padding: 16px;
+    border: 2px solid rgba(199,64,255,0.3);
+    box-shadow: 0 0 60px rgba(123,0,255,0.3);
+    animation: float-phone 5s ease-in-out infinite;
+  }
+  @keyframes float-phone {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-14px) rotate(2deg); }
+  }
+  .phone-screen {
+    background: #1a003a; border-radius: 20px; overflow: hidden; padding: 12px;
+    min-height: 200px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .phone-screen-title {
+    font-size: 0.65rem; font-weight: 700; color: var(--spark); text-align: center;
+    letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .phone-stremio-bar {
+    background: rgba(199,64,255,0.15); border-radius: 8px; padding: 8px 10px;
+    font-size: 0.6rem; color: var(--muted); display: flex; align-items: center; gap: 6px;
+  }
+  .phone-stremio-bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.55rem; color: var(--ice); }
+  .phone-install-btn {
+    background: linear-gradient(90deg, var(--plasma), var(--spark));
+    border-radius: 8px; padding: 10px; font-size: 0.65rem; font-weight: 700;
+    text-align: center; cursor: pointer; margin-top: 4px;
+    animation: btn-pulse 2s ease-in-out infinite;
+  }
+  @keyframes btn-pulse { 0%,100% { box-shadow: 0 0 10px rgba(199,64,255,0.4); } 50% { box-shadow: 0 0 24px rgba(199,64,255,0.7); } }
+  .phone-confirm {
+    background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.2);
+    border-radius: 8px; padding: 8px; text-align: center; font-size: 0.58rem; color: var(--ice);
+  }
+
+  /* ─── FEATURES ─── */
+  .features-section { padding: 100px 24px; }
+  .features-inner { max-width: 1100px; margin: auto; }
+  .features-header { text-align: center; margin-bottom: 64px; }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 24px;
+  }
+  @media (max-width: 800px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 500px) { .features-grid { grid-template-columns: 1fr; } }
+
+  .feat-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 32px 24px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    opacity: 0; transform: translateY(30px);
+  }
+  .feat-card.visible { animation: fade-up 0.5s ease forwards; }
+  .feat-card:nth-child(2) { animation-delay: 0.1s; }
+  .feat-card:nth-child(3) { animation-delay: 0.2s; }
+  .feat-card:nth-child(4) { animation-delay: 0.3s; }
+  .feat-card:nth-child(5) { animation-delay: 0.4s; }
+  .feat-card:nth-child(6) { animation-delay: 0.5s; }
+  .feat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(123,0,255,0.25); }
+  .feat-icon { font-size: 2.4rem; margin-bottom: 18px; display: block; }
+  .feat-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .feat-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid rgba(199,64,255,0.12);
+    padding: 40px 48px; text-align: center;
+    color: var(--muted); font-size: 0.82rem;
+  }
+  footer a { color: var(--spark); text-decoration: none; }
+
+  /* ─── COMMUNITY & SUPPORT ─── */
+  .community-section { padding: 100px 24px; }
+  .community-inner { max-width: 1100px; margin: auto; }
+  .community-header { text-align: center; margin-bottom: 64px; }
+
+  .community-hero-card {
+    position: relative; border-radius: 28px; overflow: hidden;
+    background: linear-gradient(135deg, #0d0030 0%, #1a004a 40%, #0a0020 100%);
+    border: 1px solid rgba(199,64,255,0.3);
+    padding: 64px 48px; text-align: center; margin-bottom: 48px;
+    box-shadow: 0 40px 100px rgba(123,0,255,0.25);
+  }
+  .community-hero-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(199,64,255,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .community-hero-card::after {
+    content: ''; position: absolute; top: -1px; left: 10%; right: 10%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--spark), var(--ice), var(--spark), transparent);
+    animation: line-shimmer 3s ease-in-out infinite;
+  }
+  @keyframes line-shimmer {
+    0%,100% { opacity: 0.5; } 50% { opacity: 1; }
+  }
+
+  .tg-icon-wrap {
+    width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 28px;
+    background: linear-gradient(135deg, #0088cc, #00aaff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    box-shadow: 0 0 0 8px rgba(0,136,204,0.12), 0 0 40px rgba(0,136,204,0.4);
+    animation: tg-pulse 3s ease-in-out infinite;
+    position: relative; z-index: 1;
+  }
+  @keyframes tg-pulse {
+    0%,100% { box-shadow: 0 0 0 8px rgba(0,136,204,0.12), 0 0 40px rgba(0,136,204,0.4); transform: scale(1); }
+    50% { box-shadow: 0 0 0 16px rgba(0,136,204,0.06), 0 0 60px rgba(0,136,204,0.6); transform: scale(1.05); }
+  }
+  .community-hero-card h2 {
+    font-family: 'Orbitron', sans-serif; font-size: clamp(1.5rem, 3vw, 2.4rem);
+    font-weight: 800; margin-bottom: 14px; position: relative; z-index: 1;
+  }
+  .community-hero-card p {
+    color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 520px;
+    margin: 0 auto 36px; position: relative; z-index: 1;
+  }
+
+  .tg-join-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, #0088cc, #00c6ff);
+    color: #fff; font-weight: 700; font-size: 1.05rem;
+    padding: 18px 40px; border-radius: 14px; text-decoration: none;
+    box-shadow: 0 0 40px rgba(0,136,204,0.45), 0 0 0 1px rgba(0,136,204,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; z-index: 1;
+    animation: grad-shift 4s ease infinite;
+    background-size: 200% 200%;
+  }
+  .tg-join-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 60px rgba(0,136,204,0.65); }
+  .tg-join-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .member-count {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 20px; font-size: 0.82rem; color: var(--muted);
+    position: relative; z-index: 1;
+  }
+  .member-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #00ff88; animation: pulse-dot 1.5s ease-in-out infinite; }
+
+  /* Support cards grid */
+  .support-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  @media (max-width: 800px) { .support-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 500px) { .support-grid { grid-template-columns: 1fr; } }
+
+  .support-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 28px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    text-decoration: none; color: inherit;
+    opacity: 0; transform: translateY(30px);
+  }
+  .support-card.visible { animation: fade-up 0.5s ease forwards; }
+  .support-card:nth-child(2) { animation-delay: 0.1s; }
+  .support-card:nth-child(3) { animation-delay: 0.2s; }
+  .support-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(123,0,255,0.3); border-color: var(--spark); }
+
+  .support-card-icon {
+    width: 52px; height: 52px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+  .support-card h3 { font-size: 1rem; font-weight: 700; }
+  .support-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.6; flex: 1; }
+  .support-card .card-link {
+    font-size: 0.82rem; font-weight: 600; color: var(--spark);
+    display: flex; align-items: center; gap: 6px; margin-top: 4px;
+  }
+  .support-card .card-link::after { content: '→'; transition: transform 0.2s; }
+  .support-card:hover .card-link::after { transform: translateX(4px); }
+
+  /* FAQ */
+  .faq-section { padding: 0 24px 100px; }
+  .faq-inner { max-width: 720px; margin: auto; }
+  .faq-header { text-align: center; margin-bottom: 48px; }
+
+  .faq-item {
+    border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden;
+    margin-bottom: 12px; transition: border-color 0.2s;
+  }
+  .faq-item.open { border-color: var(--spark); }
+  .faq-q {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 24px; cursor: pointer; font-weight: 600; font-size: 0.95rem;
+    background: var(--card-bg); transition: background 0.2s; user-select: none;
+  }
+  .faq-q:hover { background: rgba(123,0,255,0.12); }
+  .faq-arrow {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: rgba(199,64,255,0.15); display: flex; align-items: center;
+    justify-content: center; font-size: 0.75rem; flex-shrink: 0;
+    transition: transform 0.3s, background 0.2s;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); background: rgba(199,64,255,0.3); }
+  .faq-a {
+    max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s;
+    padding: 0 24px; font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+    background: rgba(0,0,0,0.2);
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding: 16px 24px; }
+
+  /* floating telegram bubble */
+  .tg-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 200;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, #0088cc, #00c6ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; cursor: pointer; text-decoration: none;
+    box-shadow: 0 8px 32px rgba(0,136,204,0.5);
+    animation: tg-float-bob 4s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  .tg-float:hover { transform: scale(1.12); }
+  @keyframes tg-float-bob {
+    0%,100% { transform: translateY(0); box-shadow: 0 8px 32px rgba(0,136,204,0.5); }
+    50% { transform: translateY(-8px); box-shadow: 0 16px 40px rgba(0,136,204,0.65); }
+  }
+  .tg-float-tooltip {
+    position: absolute; right: 72px; top: 50%; transform: translateY(-50%);
+    background: #0088cc; color: #fff; font-size: 0.75rem; font-weight: 600;
+    padding: 6px 14px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .tg-float:hover .tg-float-tooltip { opacity: 1; }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav ul { display: none; }
+    .steps-timeline { grid-template-columns: 1fr; }
+    .steps-timeline::before { display: none; }
+  }
+  @media (max-width: 640px) {
+    .install-inner .install-visual { grid-template-columns: 1fr; }
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="starfield"><canvas id="stars"></canvas></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a class="logo" href="#">VFlixPrime</a>
+  <ul>
+    <li><a href="#access">Get Access</a></li>
+    <li><a href="#install">Install Guide</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#faq">Support</a></li>
+  </ul>
+  <a class="nav-cta" href="https://stream.vflix.shop/invite.html" target="_blank">Join Now →</a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="page">
+<section class="hero">
+  <div class="hero-badge">⚡ Stremio Plugin · Invite Only</div>
+  <h1>
+    <span class="line1">Stream Everything.</span>
+    <span class="line2">VFlixPrime.</span>
+  </h1>
+  <p class="hero-sub">The most powerful Stremio addon — delivering movies and shows in seconds. Invite-only access. No buffering. Pure cinema.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="#access">🚀 Get My Access</a>
+    <a class="btn-ghost" href="#install">📦 How to Install</a>
+  </div>
+
+  <!-- 3-D floating card -->
+  <div class="card-3d-wrap">
+    <div class="card-3d">
+      <div class="card-3d-inner">
+        <div class="fake-screen">
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#1a0035,#6600aa)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#00102a,#003a6e)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#2a0020,#8a0040)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#0a0020,#4a00cc)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#001a10,#005a28)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#2a1500,#805000)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#1a0030,#9900ff)"></div>
+          <div class="fake-thumb" style="background:linear-gradient(135deg,#00001a,#0000aa)"></div>
+        </div>
+        <div class="card-label">
+          <span>VFlixPrime Addon · Stremio</span>
+          <div class="card-dots"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ GET ACCESS STEPS ═══ -->
+<section class="steps-section" id="access">
+  <div class="steps-inner">
+    <div class="steps-header">
+      <p class="section-label">How it works</p>
+      <h2 class="section-title">Get Access in <span style="color:var(--spark)">3 Steps</span></h2>
+      <p class="section-sub">Invite-only. Telegram-verified. Takes under a minute.</p>
+    </div>
+
+    <div class="steps-timeline">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <span class="step-icon">🔗</span>
+        <h3>Open the Invite Page</h3>
+        <p>Visit the official VFlixPrime invite link below. This is the only way to get your personalized Stremio plugin URL.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <span class="step-icon">✈️</span>
+        <h3>Enter Your Telegram Username</h3>
+        <p>Type your Telegram handle (e.g. <code style="color:var(--ice)">@yourusername</code>) in the field and hit <strong>Get My Access</strong>.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <span class="step-icon">⚡</span>
+        <h3>One-Click Install</h3>
+        <p>You'll get a unique install link. Hit <strong>Install</strong> and Stremio will open and activate your addon instantly.</p>
+      </div>
+    </div>
+
+    <!-- Invite widget -->
+    <div class="invite-widget">
+      <h3>Ready to Stream?</h3>
+      <p>Click below to open the invite page and claim your access.</p>
+      <a class="btn-primary" href="https://stream.vflix.shop/invite.html" target="_blank" style="display:inline-flex;margin:0 auto 24px;">
+        🎟️ Open Invite Page
+      </a>
+      <div class="access-note">🔒 Invite-only · Telegram-verified · Free to join</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INSTALL GUIDE ═══ -->
+<section class="install-section" id="install">
+  <div class="install-inner">
+    <div class="install-header">
+      <p class="section-label">Installation Guide</p>
+      <h2 class="section-title">Add to <span style="color:var(--ice)">Stremio</span></h2>
+      <p class="section-sub">Step-by-step guide for Web, Desktop, and Mobile.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="platform-tabs">
+      <button class="tab-btn active" onclick="showPlatform('web',this)">🌐 Web</button>
+      <button class="tab-btn" onclick="showPlatform('desktop',this)">🖥️ Desktop</button>
+      <button class="tab-btn" onclick="showPlatform('mobile',this)">📱 Mobile</button>
+    </div>
+
+    <!-- WEB -->
+    <div class="platform-panel active" id="panel-web">
+      <div class="install-visual">
+        <div class="install-steps">
+          <div class="install-step">
+            <div class="install-step-num">1</div>
+            <div class="install-step-content">
+              <h4>Get your addon link</h4>
+              <p>After entering your Telegram username on the invite page, you'll receive a unique addon URL.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">2</div>
+            <div class="install-step-content">
+              <h4>Open Stremio Web</h4>
+              <p>Go to <a href="https://web.stremio.com" target="_blank" style="color:var(--ice)">web.stremio.com</a> and log in to your account.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">3</div>
+            <div class="install-step-content">
+              <h4>Go to Addons</h4>
+              <p>Click the puzzle icon 🧩 in the left sidebar to open the Addons section.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">4</div>
+            <div class="install-step-content">
+              <h4>Paste your link</h4>
+              <p>In the search bar at the top of the Addons page, paste your VFlixPrime URL and press Enter.</p>
+              <span class="code-pill">https://stream.vflix.shop/YOUR_ID/manifest.json</span>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">5</div>
+            <div class="install-step-content">
+              <h4>Click Install & enjoy</h4>
+              <p>Hit the <strong>Install</strong> button in the popup. VFlixPrime is now live in your Stremio!</p>
+            </div>
+          </div>
+        </div>
+        <!-- animated visual -->
+        <div>
+          <div style="background:#0a0015;border-radius:20px;border:1px solid rgba(199,64,255,0.3);padding:24px;max-width:300px;margin:auto;box-shadow:0 0 60px rgba(123,0,255,0.2)">
+            <div style="font-size:0.65rem;color:var(--spark);font-weight:700;letter-spacing:1px;margin-bottom:12px;">STREMIO WEB · ADDONS</div>
+            <div style="background:rgba(199,64,255,0.1);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;border:1px solid rgba(199,64,255,0.25)">
+              <span style="font-size:0.7rem;color:var(--muted);flex:1">🔍 Paste addon URL here…</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="background:rgba(123,0,255,0.15);border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(199,64,255,0.2)">
+                <div>
+                  <div style="font-size:0.7rem;font-weight:700">VFlixPrime</div>
+                  <div style="font-size:0.6rem;color:var(--muted)">Stream plugin</div>
+                </div>
+                <div style="background:linear-gradient(135deg,var(--plasma),var(--spark));border-radius:6px;padding:5px 12px;font-size:0.6rem;font-weight:700;animation:btn-pulse 2s ease-in-out infinite">Install</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;background:rgba(0,240,255,0.06);border-radius:8px;padding:10px;border:1px solid rgba(0,240,255,0.15);text-align:center;font-size:0.62rem;color:var(--ice)">✓ Addon installed successfully!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div class="platform-panel" id="panel-desktop">
+      <div class="install-visual">
+        <div class="install-steps">
+          <div class="install-step">
+            <div class="install-step-num">1</div>
+            <div class="install-step-content">
+              <h4>Download Stremio Desktop</h4>
+              <p>If not already installed, grab Stremio from <a href="https://stremio.com" target="_blank" style="color:var(--ice)">stremio.com</a> for Windows, Mac, or Linux.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">2</div>
+            <div class="install-step-content">
+              <h4>Get your VFlixPrime link</h4>
+              <p>Visit the invite page, enter your Telegram username, and copy the install link provided.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">3</div>
+            <div class="install-step-content">
+              <h4>Click One-Click Install</h4>
+              <p>Hit the <strong>⚡ One-Click Install</strong> button on the invite page. Stremio will auto-launch and prompt you.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">4</div>
+            <div class="install-step-content">
+              <h4>Or paste manually</h4>
+              <p>Open Stremio → Addons (puzzle icon) → paste the link in the search bar → press Enter → Install.</p>
+              <span class="code-pill">stremio://stream.vflix.shop/YOUR_ID/manifest.json</span>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">5</div>
+            <div class="install-step-content">
+              <h4>Remove old VFlixPrime addons</h4>
+              <p>If you had a previous version, uninstall it first from Addons to avoid stream conflicts.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="background:#0a0015;border-radius:16px;border:1px solid rgba(199,64,255,0.3);padding:24px;max-width:320px;margin:auto;box-shadow:0 0 60px rgba(123,0,255,0.2)">
+            <div style="display:flex;gap:6px;margin-bottom:16px">
+              <div style="width:10px;height:10px;border-radius:50%;background:#ff5f56"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#febc2e"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#27c840"></div>
+            </div>
+            <div style="font-size:0.65rem;color:var(--spark);font-weight:700;letter-spacing:1px;margin-bottom:12px;">STREMIO DESKTOP</div>
+            <div style="background:rgba(199,64,255,0.1);border-radius:8px;padding:8px 12px;font-size:0.62rem;color:var(--muted);margin-bottom:12px;border:1px solid rgba(199,64,255,0.2)">
+              📋 Paste your VFlixPrime link here
+            </div>
+            <div style="background:linear-gradient(135deg,rgba(123,0,255,0.2),rgba(255,44,245,0.1));border-radius:10px;padding:14px;border:1px solid rgba(199,64,255,0.25)">
+              <div style="font-size:0.7rem;font-weight:700;margin-bottom:4px">VFlixPrime Plugin</div>
+              <div style="font-size:0.58rem;color:var(--muted);margin-bottom:10px">stream.vflix.shop · Version 2.0</div>
+              <div style="background:linear-gradient(90deg,var(--plasma),var(--spark));border-radius:6px;padding:8px;text-align:center;font-size:0.65rem;font-weight:700;animation:btn-pulse 2s ease-in-out infinite">⚡ Install Addon</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE -->
+    <div class="platform-panel" id="panel-mobile">
+      <div class="install-visual">
+        <div class="install-steps">
+          <div class="install-step">
+            <div class="install-step-num">1</div>
+            <div class="install-step-content">
+              <h4>Install Stremio Mobile</h4>
+              <p>Download Stremio from the App Store (iOS) or Google Play (Android) and log in.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">2</div>
+            <div class="install-step-content">
+              <h4>Open invite page on mobile</h4>
+              <p>Visit <a href="https://stream.vflix.shop/invite.html" target="_blank" style="color:var(--ice)">stream.vflix.shop/invite.html</a> in your mobile browser.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">3</div>
+            <div class="install-step-content">
+              <h4>Enter your Telegram username</h4>
+              <p>Type your handle and tap <strong>Get My Access</strong> to generate your personal plugin link.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">4</div>
+            <div class="install-step-content">
+              <h4>Tap One-Click Install</h4>
+              <p>Tap the <strong>⚡ One-Click Install</strong> button. Your phone will ask to open Stremio — allow it.</p>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-step-num">5</div>
+            <div class="install-step-content">
+              <h4>Confirm in Stremio</h4>
+              <p>Stremio will show an "Install Addon" prompt. Tap Install and you're ready to stream!</p>
+            </div>
+          </div>
+        </div>
+        <!-- Phone mockup -->
+        <div>
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <div class="phone-screen-title">STREMIO MOBILE</div>
+              <div class="phone-stremio-bar">
+                🧩 <span>stream.vflix.shop/YOUR_ID/manifest.json</span>
+              </div>
+              <div style="background:rgba(123,0,255,0.15);border-radius:10px;padding:10px;border:1px solid rgba(199,64,255,0.25);margin-top:4px">
+                <div style="font-size:0.6rem;font-weight:700;margin-bottom:2px">VFlixPrime</div>
+                <div style="font-size:0.52rem;color:var(--muted)">Stremio Plugin · v2.0</div>
+              </div>
+              <div class="phone-install-btn">⚡ Install Addon</div>
+              <div class="phone-confirm">✓ Addon installed! Happy streaming 🎬</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- important note -->
+    <div style="background:rgba(255,209,102,0.08);border:1px solid rgba(255,209,102,0.3);border-radius:16px;padding:24px 32px;margin-top:40px;display:flex;gap:16px;align-items:flex-start;">
+      <span style="font-size:1.5rem;flex-shrink:0">⚠️</span>
+      <div>
+        <strong style="color:var(--gold)">Important:</strong>
+        <span style="font-size:0.9rem;color:var(--muted);line-height:1.6"> Remove any existing VFlixPrime addons from Stremio before installing the new one. Go to Addons → find old VFlixPrime → Uninstall. This prevents duplicate results and stream errors.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="features-section" id="features">
+  <div class="features-inner">
+    <div class="features-header">
+      <p class="section-label">Why VFlixPrime</p>
+      <h2 class="section-title">Built for <span style="color:var(--hot)">Serious Streamers</span></h2>
+      <p class="section-sub">Everything you need, none of the fluff.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <span class="feat-icon">🎬</span>
+        <h3>Massive Content Library</h3>
+        <p>Movies, TV shows, and series from around the world. Updated daily with the latest releases.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">⚡</span>
+        <h3>Zero Buffering Streams</h3>
+        <p>High-speed streams with multiple quality options — from 1080p to 4K where available.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🔐</span>
+        <h3>Invite-Only Access</h3>
+        <p>Telegram-verified accounts only. No spam, no abuse — just a clean community of streamers.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🖥️</span>
+        <h3>All Platforms</h3>
+        <p>Works on Stremio Web, Desktop (Windows/Mac/Linux), Android, iOS, and smart TVs.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🔄</span>
+        <h3>Auto-Updates</h3>
+        <p>Your addon updates silently in the background. No reinstallation needed for new content sources.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🎯</span>
+        <h3>One-Click Install</h3>
+        <p>No complicated setup. One link, one click, and you're streaming in under 30 seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMMUNITY & JOIN ═══ -->
+<section class="community-section" id="community">
+  <div class="community-inner">
+    <div class="community-header">
+      <p class="section-label">Community</p>
+      <h2 class="section-title">Join the <span style="color:#00c6ff">VFlixPrime</span> Family</h2>
+      <p class="section-sub">Updates, announcements, and a community of thousands of streamers — all on Telegram.</p>
+    </div>
+
+    <!-- Big Telegram CTA card -->
+    <div class="community-hero-card">
+      <div class="tg-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" style="width:52px;height:52px">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+      </div>
+      <h2>@VFlixPrime2 on Telegram</h2>
+      <p>Get notified about new content, addon updates, maintenance windows, and exclusive perks. It's where the community lives.</p>
+      <a class="tg-join-btn" href="https://t.me/vflixprime2" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        Join Our Telegram Channel
+      </a>
+      <div><span class="member-count">Active community · Updates daily</span></div>
+    </div>
+
+    <!-- 3 support cards -->
+    <div class="support-grid">
+      <a class="support-card" href="https://t.me/vflixprime2" target="_blank" rel="noopener">
+        <div class="support-card-icon" style="background:linear-gradient(135deg,rgba(0,136,204,0.25),rgba(0,198,255,0.15));border:1px solid rgba(0,136,204,0.3)">📣</div>
+        <h3>Announcements</h3>
+        <p>Stay up to date with addon releases, stream source changes, downtime alerts, and new feature drops.</p>
+        <span class="card-link">Join Channel</span>
+      </a>
+      <a class="support-card" href="https://t.me/vflixprime2" target="_blank" rel="noopener">
+        <div class="support-card-icon" style="background:linear-gradient(135deg,rgba(123,0,255,0.25),rgba(199,64,255,0.15));border:1px solid rgba(199,64,255,0.3)">🛠️</div>
+        <h3>Get Support</h3>
+        <p>Having trouble installing? Streams not loading? Post in the channel and the community or admins will help you fast.</p>
+        <span class="card-link">Ask for Help</span>
+      </a>
+      <a class="support-card" href="https://t.me/vflixprime2" target="_blank" rel="noopener">
+        <div class="support-card-icon" style="background:linear-gradient(135deg,rgba(255,44,245,0.2),rgba(255,200,0,0.1));border:1px solid rgba(255,44,245,0.3)">🎁</div>
+        <h3>Exclusive Perks</h3>
+        <p>Channel members get early access to new features, invite codes to share, and occasional special content drops.</p>
+        <span class="card-link">Get Perks</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ / SUPPORT ═══ -->
+<section class="faq-section" id="faq">
+  <div class="faq-inner">
+    <div class="faq-header">
+      <p class="section-label">Support</p>
+      <h2 class="section-title" style="font-size:clamp(1.6rem,3vw,2.4rem)">Common <span style="color:var(--spark)">Questions</span></h2>
+      <p class="section-sub" style="font-size:0.92rem">Quick answers before you hit Telegram.</p>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How do I get my VFlixPrime link? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Visit <strong>stream.vflix.shop/invite.html</strong>, enter your Telegram username, and click "Get My Access". Your unique plugin link will appear immediately — use the One-Click Install button to add it to Stremio.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Why isn't the One-Click Install button working? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Some browsers block deep links. If the button doesn't open Stremio, copy the link using the 📋 Copy button and manually paste it into Stremio's Addon search bar (the puzzle 🧩 icon). Make sure Stremio is already installed and running.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">I get duplicate results or no streams — what do I do? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">This almost always means you have an old VFlixPrime addon still installed. Go to Stremio → Addons → find any old VFlixPrime entry → click Uninstall. Then reinstall using your fresh invite link.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Does VFlixPrime work on Android TV / Apple TV / Fire Stick? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Yes — install the Stremio app on your TV device, then log in with the same account you added the addon to. Your addons sync across all devices automatically. If Stremio isn't available on your TV, use Stremio Web on a browser with Chromecast or AirPlay.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is VFlixPrime free? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Yes, VFlixPrime is free to access via the Telegram invite system. You only need a Telegram account to get your personal install link. There are no subscriptions or payments.</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">I still need help — where do I go? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Join the official Telegram channel at <strong>t.me/vflixprime2</strong> and post your issue. The admin team and community are active daily and will get you sorted quickly.</div>
+    </div>
+
+    <div style="text-align:center;margin-top:48px">
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px">Still stuck? The community is one tap away.</p>
+      <a class="tg-join-btn" href="https://t.me/vflixprime2" target="_blank" rel="noopener" style="display:inline-flex">
+        <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        Get Help on Telegram
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Floating Telegram button -->
+<a class="tg-float" href="https://t.me/vflixprime2" target="_blank" rel="noopener" title="Join Telegram">
+  <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px">
+    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+  </svg>
+  <span class="tg-float-tooltip">Join Telegram</span>
+</a>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="logo" style="margin-bottom:12px;display:inline-block">VFlixPrime</div>
+  <p style="margin-bottom:16px">© 2026 VFlixPrime · Powering your streams</p>
+  <p style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap">
+    <a href="https://stream.vflix.shop/invite.html" target="_blank">Get Access</a>
+    <a href="https://t.me/vflixprime2" target="_blank" style="color:#00c6ff">📣 Telegram Channel</a>
+    <a href="#install">Install Guide</a>
+    <a href="#faq">Support</a>
+  </p>
+</footer>
+</div>
+
+<script>
+// ─── STARFIELD ───
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars(n) {
+  stars = Array.from({length:n}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.4 + 0.2,
+    speed: Math.random() * 0.15 + 0.03,
+    alpha: Math.random(),
+    da: (Math.random() * 0.008 + 0.002) * (Math.random() < 0.5 ? 1 : -1)
+  }));
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.alpha += s.da;
+    if (s.alpha > 1 || s.alpha < 0) s.da *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(199,200,255,${s.alpha * 0.8})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resize();
+initStars(220);
+drawStars();
+window.addEventListener('resize', () => { resize(); initStars(220); });
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.step-card, .feat-card, .support-card').forEach(el => observer.observe(el));
+
+// ─── FAQ TOGGLE ───
+function toggleFaq(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ─── PLATFORM TABS ───
+function showPlatform(id, btn) {
+  document.querySelectorAll('.platform-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
